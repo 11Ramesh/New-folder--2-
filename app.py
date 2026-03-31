@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from flask_socketio import SocketIO, send, emit
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -8,7 +8,7 @@ app.config['SECRET_KEY'] = 'my_secret_key'
 socketio = SocketIO(app, cors_allowed_origins="*")
 
 def get_db_connection():
-    conn = sqlite3.connect('chat.db')
+    conn = sqlite3.connect('chat.db', timeout=20)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -104,7 +104,7 @@ def get_history(other_user):
     ''', (current_user, other_user, other_user, current_user)).fetchall()
     conn.close()
     
-    return {'messages': [dict(m) for m in messages]}
+    return jsonify({'messages': [dict(m) for m in messages]})
 
 @socketio.on('connect')
 def handle_connect():
@@ -162,6 +162,16 @@ def handle_private_message(data):
         sender_sid = active_users.get(sender)
         if sender_sid and sender_sid != receiver_sid:
             emit('private_message', msg, to=sender_sid)
+
+@app.errorhandler(Exception)
+def handle_exception(e):
+    import traceback
+    with open('error.log', 'w') as f:
+        f.write(traceback.format_exc())
+    from werkzeug.exceptions import HTTPException
+    if isinstance(e, HTTPException):
+        return e
+    return "Error", 500
 
 if __name__ == '__main__':
     socketio.run(app, debug=True)
