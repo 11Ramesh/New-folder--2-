@@ -1,6 +1,6 @@
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
-from flask_socketio import SocketIO, send, emit
+from flask_socketio import SocketIO, send, emit, join_room, leave_room
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -110,7 +110,8 @@ def get_history(other_user):
 def handle_connect():
     username = session.get('username')
     if username:
-        active_users[username] = request.sid
+        join_room(username)
+        active_users[username] = True
         emit('user_status', {'username': username, 'status': 'online'}, broadcast=True)
         # Inform the newly connected user about already online users
         for u in active_users:
@@ -122,8 +123,11 @@ def handle_connect():
 @socketio.on('disconnect')
 def handle_disconnect():
     username = session.get('username')
-    if username and username in active_users:
-        del active_users[username]
+    if username:
+        leave_room(username)
+        # Wait before deleting to prevent rapid refresh dropping status, but keep it simple
+        if username in active_users:
+            del active_users[username]
         emit('user_status', {'username': username, 'status': 'offline'}, broadcast=True)
         send({'type': 'system', 'text': f'{username} has left the chat'}, broadcast=True)
 
@@ -155,13 +159,12 @@ def handle_private_message(data):
             'text': text
         }
         
-        receiver_sid = active_users.get(receiver)
-        if receiver_sid:
-            emit('private_message', msg, to=receiver_sid)
+        # Send to the receiver's room
+        emit('private_message', msg, room=receiver)
             
-        sender_sid = active_users.get(sender)
-        if sender_sid and sender_sid != receiver_sid:
-            emit('private_message', msg, to=sender_sid)
+        # Send to the sender's room as well
+        if sender != receiver:
+            emit('private_message', msg, room=sender)
 
 @app.errorhandler(Exception)
 def handle_exception(e):
