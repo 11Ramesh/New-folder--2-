@@ -4,17 +4,123 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Flask Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f9; margin: 0; }
-        .auth-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 300px; }
-        .auth-container h2 { text-align: center; margin-top: 0; }
-        input[type="text"], input[type="password"] { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;}
-        button { width: 100%; padding: 10px; background: #2196f3; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px;}
-        button:hover { background: #1976d2; }
-        .message { color: #d32f2f; text-align: center; margin-bottom: 10px; font-size: 14px; background: #ffebee; padding: 8px; border-radius: 4px; }
-        .switch { text-align: center; margin-top: 15px; font-size: 14px; }
-        .switch a { color: #2196f3; text-decoration: none; }
-        .switch a:hover { text-decoration: underline; }
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --container-bg: rgba(30, 41, 59, 0.7);
+            --input-bg: rgba(15, 23, 42, 0.5);
+            --input-border: #334155;
+            --input-focus: #6366f1;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background: var(--bg-gradient);
+            margin: 0; 
+            color: var(--text-main);
+        }
+
+        .auth-container { 
+            background: var(--container-bg);
+            backdrop-filter: blur(12px);
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 360px; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-container h2 { 
+            text-align: center; 
+            margin-top: 0; 
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.025em;
+            margin-bottom: 24px;
+        }
+
+        input[type="text"], input[type="password"] { 
+            width: 100%; 
+            padding: 12px 16px; 
+            margin: 8px 0; 
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px; 
+            box-sizing: border-box;
+            color: white;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus { 
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background: var(--primary);
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 500;
+            margin-top: 16px;
+            transition: all 0.2s ease;
+        }
+
+        button:hover { 
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .message { 
+            color: #fca5a5; 
+            text-align: center; 
+            margin-bottom: 20px; 
+            font-size: 14px; 
+            background: rgba(127, 29, 29, 0.3);
+            padding: 10px; 
+            border-radius: 10px; 
+            border: 1px solid rgba(248, 113, 113, 0.2);
+        }
+
+        .switch { 
+            text-align: center; 
+            margin-top: 24px; 
+            font-size: 14px; 
+            color: var(--text-muted);
+        }
+
+        .switch a { 
+            color: var(--primary);
+            text-decoration: none; 
+            font-weight: 500;
+        }
+
+        .switch a:hover { 
+            text-decoration: underline; 
+        }
     </style>
 </head>
 <body>
